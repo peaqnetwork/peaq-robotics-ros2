@@ -1,0 +1,10 @@
+# Estimate the Spraay protocol fee for a given total payout amount (USDC on peaq).
+# Fee basis points are read live from the contract.
+# Human decimal string (e.g. "125.50")
+string total_amount
+---
+string fee_amount
+string total_with_fee
+uint32 fee_bps
+bool success
+string error

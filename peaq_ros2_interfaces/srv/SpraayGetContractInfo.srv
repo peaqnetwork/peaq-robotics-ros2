@@ -1,0 +1,9 @@
+# Read current Spraay contract state on peaq.
+---
+string contract_address
+uint32 fee_bps
+bool paused
+string owner
+string usdc_address
+bool success
+string error

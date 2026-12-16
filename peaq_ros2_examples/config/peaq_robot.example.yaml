@@ -136,6 +136,34 @@ tether:
     unsafe_export_mnemonic: false
 
 # =============================================================================
+# SPRAAY BATCH SETTLEMENT CONFIGURATION (peaq EVM + USDC, 1-to-N payouts)
+# =============================================================================
+#
+# This config is consumed by the `peaq_ros2_spraay` node.
+# The node calls the existing Spraay batch contract on peaq EVM via web3.py to pay
+# many recipients (e.g. a robot fleet after a shift) in ONE transaction.
+#
+# IMPORTANT SECURITY NOTES:
+# - The payer key is read ONLY from env PEAQ_SPRAAY_PRIVATE_KEY. Never put it here.
+# - ERC-20 approvals are bounded to the exact batch cost (never unlimited).
+#
+spraay:
+  enabled: false
+
+  evm:
+    rpc_url: "https://peaq.api.onfinality.io/public"
+    chain_id: 3338
+
+  # Spraay batch contract (existing, Sourcify-verified; do not deploy anything new).
+  contract:
+    address: "0x08fA5D1c16CD6E2a16FC0E4839f262429959E073"
+
+  # USDC on peaq (default settlement token).
+  usdc:
+    address: "0xbbA60da06c2c5424f03f7434542280FCAd453d10"
+    decimals: 6
+
+# =============================================================================
 # CORE NODE CONFIGURATION
 # =============================================================================
 

@@ -279,6 +279,49 @@ ros2 service call /peaq_tether_node/usdt/transfer \
   "{from_address: '<WALLET_ADDRESS>', to_address: '<TO_EVM_ADDRESS>', amount: '0.1', dry_run: false}"
 ```
 
+## Batch Settlement (Spraay, peaq EVM USDC)
+
+This repo includes an optional ROS2 node (`peaq_ros2_spraay`) that settles USDC to **many recipients in one transaction** via the Spraay batch contract on peaq. Where the Tether node does 1:1 transfers, Spraay does 1:N:
+- Fleet payouts (pay every robot or operator after a shift in one call)
+- IMO yield distribution to machine token holders
+- Machine Markets settlement
+
+Constraints/notes:
+- No smart contract deployments required (uses the existing, Sourcify-verified contract [`0x08fA5D1c16CD6E2a16FC0E4839f262429959E073`](https://peaq.subscan.io/account/0x08fA5D1c16CD6E2a16FC0E4839f262429959E073) on peaq, chain ID 3338).
+- Up to 200 recipients per transaction; protocol fee is read live from the contract (currently 30 bps, charged on top).
+- The payer key is read **only** from env `PEAQ_SPRAAY_PRIVATE_KEY` (never YAML, never ROS services). ERC-20 approvals are bounded to the exact batch cost.
+- Calls the contract directly with `web3.py` (`pip install -r requirements.txt`); no Node.js needed. For non-ROS apps, see [`@spraay/peaq-batch`](https://www.npmjs.com/package/@spraay/peaq-batch) ([GitHub](https://github.com/plagtech/spraay-peaq-batch)).
+
+Config:
+- Copy `peaq_ros2_examples/config/peaq_robot.example.yaml` to `peaq_robot.yaml`
+- Set `spraay.enabled: true` (contract, USDC `0xbbA60da06c2c5424f03f7434542280FCAd453d10` and RPC are prefilled)
+
+Run:
+
+```bash
+export PEAQ_SPRAAY_PRIVATE_KEY=0x...   # payer wallet holding USDC + PEAQ for gas
+ros2 run peaq_ros2_spraay spraay_node --ros-args \
+  -p config.yaml_path:=/work/peaq_ros2_examples/config/peaq_robot.yaml &
+
+# In another terminal:
+# 1) Contract state + fee quote
+ros2 service call /peaq_spraay_node/contract/info peaq_ros2_interfaces/srv/SpraayGetContractInfo "{}"
+ros2 service call /peaq_spraay_node/batch/estimate_fee \
+  peaq_ros2_interfaces/srv/SpraayEstimateFee "{total_amount: '100'}"
+
+# 2) Pay each robot its own amount (dry_run: true simulates without broadcasting)
+ros2 service call /peaq_spraay_node/batch/settle \
+  peaq_ros2_interfaces/srv/SpraayBatchSettle \
+  "{recipients_json: '[{\"address\": \"<ROBOT_A>\", \"amount\": \"1.25\"}, {\"address\": \"<ROBOT_B>\", \"amount\": \"0.80\"}]', token: '', dry_run: true}"
+
+# 3) Pay every robot the same amount
+ros2 service call /peaq_spraay_node/batch/settle_equal \
+  peaq_ros2_interfaces/srv/SpraayBatchSettleEqual \
+  "{recipients_json: '[\"<ROBOT_A>\", \"<ROBOT_B>\"]', amount_per_recipient: '0.50', token: '', dry_run: false}"
+```
+
+Demo: `ros2 launch peaq_ros2_examples demo_spraay.launch.py config_yaml:=/ABS/PATH/peaq_robot.yaml`, then `ros2 run peaq_ros2_examples spraay_demo`.
+
 ## Architecture
 
 ```

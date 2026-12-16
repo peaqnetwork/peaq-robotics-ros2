@@ -59,6 +59,10 @@ set(srv_files
   "srv/TetherCreateWallet.srv"
   "srv/TetherGetUsdtBalance.srv"
   "srv/TetherTransferUsdt.srv"
+  "srv/SpraayBatchSettle.srv"
+  "srv/SpraayBatchSettleEqual.srv"
+  "srv/SpraayEstimateFee.srv"
+  "srv/SpraayGetContractInfo.srv"
 )
 
 rosidl_generate_interfaces(${PROJECT_NAME}
