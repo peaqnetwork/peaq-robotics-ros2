@@ -41,6 +41,7 @@ setup(
     entry_points={
         'console_scripts': [
             'tether_demo = peaq_ros2_examples.scripts.tether_demo:main',
+            'spraay_demo = peaq_ros2_examples.scripts.spraay_demo:main',
         ],
     },
 )

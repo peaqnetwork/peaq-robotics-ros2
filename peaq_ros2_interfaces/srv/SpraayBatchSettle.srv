@@ -1,0 +1,22 @@
+# Batch-settle USDC (or another ERC-20) to multiple recipients on peaq via the Spraay contract.
+# One transaction, one protocol fee (read live from the contract), up to 200 recipients.
+#
+# Security:
+# - Signs with the key loaded locally from env PEAQ_SPRAAY_PRIVATE_KEY.
+#   from_address (optional) must match that key's address.
+# - Never pass private keys through this service.
+# - ERC-20 approval is bounded to calculateTotalCost (never unlimited).
+string from_address
+# JSON array of {"address": "0x...", "amount": "1.25"} objects. Amount is a human decimal string.
+string recipients_json
+# ERC-20 token address. Defaults to USDC on peaq if empty.
+string token
+# If true, simulate only: estimate fee and gas without broadcasting.
+bool dry_run
+---
+string tx_hash
+string status
+# JSON with per-recipient amounts, fee paid, total cost, gas used
+string details_json
+bool success
+string error
